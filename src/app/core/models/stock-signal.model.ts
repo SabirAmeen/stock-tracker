@@ -37,12 +37,12 @@ export interface StockSignal {
   id: string;
   symbol: string;
   signal: 'BUY' | 'NO_SETUP' | string;
-  setupScore: number;
-  entryPrice: number;
-  stopLoss: number;
-  target1: number;
-  target2: number;
-  patterns?: Patterns;
-  checks: Checks;
-  metrics: Metrics;
+  setupScore: number | null;
+  entryPrice: number | null;
+  stopLoss: number | null;
+  target1: number | null;
+  target2: number | null;
+  patterns?: Patterns | null;
+  checks: Checks | null;
+  metrics: Metrics | null;
 }

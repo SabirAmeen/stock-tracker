@@ -65,16 +65,17 @@ describe('StatsBarComponent', () => {
 
   it('should calculate avgScore and avgRsi accurately', () => {
     const comp = new StatsBarComponent();
+    const baseMetrics = createMockTrade().metrics!;
     comp.trades = [
       createMockTrade({
         id: '1',
         setupScore: 80,
-        metrics: { ...createMockTrade().metrics, rsi: 60 },
+        metrics: { ...baseMetrics, rsi: 60 },
       }),
       createMockTrade({
         id: '2',
         setupScore: 90,
-        metrics: { ...createMockTrade().metrics, rsi: 50 },
+        metrics: { ...baseMetrics, rsi: 50 },
       }),
     ];
 

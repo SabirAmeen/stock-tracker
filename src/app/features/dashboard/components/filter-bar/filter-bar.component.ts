@@ -34,9 +34,9 @@ export interface FilterState {
         <div class="chip-group">
           <button
             *ngFor="let opt of signalOptions"
-            class="chip"
+            type="button"
+            [class]="'chip ' + opt.cls"
             [class.active]="filters.signal === opt.value"
-            [class]="'chip ' + opt.cls + (filters.signal === opt.value ? ' active' : '')"
             (click)="setSignal(opt.value)"
             [id]="'filter-' + opt.value.toLowerCase()"
           >

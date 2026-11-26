@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { render, fireEvent } from '@testing-library/angular';
 import { StockCardComponent } from './stock-card.component';
 import { StockSignal } from '../../../../core/models/stock-signal.model';
 
@@ -102,5 +103,70 @@ describe('StockCardComponent', () => {
     expect(comp.metricItems.length).toBe(3);
     expect(comp.metricItems[0].label).toBe('RSI');
     expect(comp.metricItems[1].label).toBe('Price');
+  });
+
+  it('should handle null checks, metrics, and prices safely', () => {
+    const comp = new StockCardComponent();
+    comp.trade = createMockTrade({
+      symbol: 'JPL',
+      signal: 'NO_SETUP',
+      setupScore: null,
+      entryPrice: null,
+      stopLoss: null,
+      target1: null,
+      target2: null,
+      patterns: null,
+      checks: null,
+      metrics: null,
+    });
+
+    expect(comp.checkItems).toEqual([]);
+    expect(comp.metricItems).toEqual([]);
+    expect(comp.stopLossPct).toBeNull();
+    expect(comp.target1Pct).toBeNull();
+    expect(comp.target2Pct).toBeNull();
+    expect(comp.ringDash).toBe('0 100');
+    expect(comp.ringColor).toBe('var(--accent-red)');
+  });
+
+  it('should return null percentages when entryPrice is 0', () => {
+    const comp = new StockCardComponent();
+    comp.trade = createMockTrade({
+      entryPrice: 0,
+      stopLoss: 95,
+      target1: 110,
+      target2: 120,
+    });
+
+    expect(comp.stopLossPct).toBeNull();
+    expect(comp.target1Pct).toBeNull();
+    expect(comp.target2Pct).toBeNull();
+  });
+
+  it('should render and expand a trade with null checks, metrics, and prices without errors', async () => {
+    const incompleteTrade = createMockTrade({
+      symbol: 'JPL',
+      signal: 'NO_SETUP',
+      setupScore: 0,
+      entryPrice: null,
+      stopLoss: null,
+      target1: null,
+      target2: null,
+      patterns: null,
+      checks: null,
+      metrics: null,
+    });
+
+    const { container, getByText } = await render(StockCardComponent, {
+      inputs: { trade: incompleteTrade },
+    });
+
+    expect(getByText('JPL')).toBeTruthy();
+    expect(container.textContent).not.toContain('NaN');
+    expect(container.querySelector('.checks-grid')).toBeNull();
+    expect(container.querySelector('.metrics-strip')).toBeNull();
+
+    await fireEvent.click(container.querySelector('.stock-card')!);
+    expect(getByText('No extended details available')).toBeTruthy();
   });
 });
