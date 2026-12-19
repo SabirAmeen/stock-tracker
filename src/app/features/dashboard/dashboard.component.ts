@@ -12,20 +12,23 @@ import { StockCardComponent } from './components/stock-card/stock-card.component
   standalone: true,
   imports: [CommonModule, StatsBarComponent, FilterBarComponent, StockCardComponent],
   template: `
-    <div class="dashboard">
+    <div class="mx-auto max-w-[1400px] p-4 sm:px-6 sm:py-8">
       <!-- Header -->
-      <header class="dashboard-header">
-        <div class="header-left">
-          <div class="logo">
-            <span class="logo-icon">📡</span>
-            <span class="logo-text">SwingTracker</span>
+      <header class="mb-8 flex flex-wrap items-start justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[1.6rem]">📡</span>
+            <span
+              class="bg-linear-[135deg] from-accent-blue to-accent-purple bg-clip-text text-[1.6rem] font-extrabold tracking-[-0.02em] text-transparent"
+              >SwingTracker</span
+            >
           </div>
-          <p class="header-subtitle">Live swing trade recommendations from Firestore</p>
+          <p class="text-[0.8rem] text-muted">Live swing trade recommendations from Firestore</p>
         </div>
-        <div class="header-right">
-          <span class="live-dot"></span>
-          <span class="live-label">LIVE</span>
-          <span class="last-updated">{{ allTrades().length }} signals loaded</span>
+        <div class="flex items-center gap-2">
+          <span class="size-2 animate-live-pulse rounded-full bg-accent-green"></span>
+          <span class="text-[0.7rem] font-bold tracking-[0.12em] text-accent-green">LIVE</span>
+          <span class="text-[0.72rem] text-muted">{{ allTrades().length }} signals loaded</span>
         </div>
       </header>
 
@@ -40,32 +43,38 @@ import { StockCardComponent } from './components/stock-card/stock-card.component
 
       <!-- Loading State -->
       @if (loading()) {
-        <div class="loading-state">
-          <div class="spinner"></div>
+        <div class="flex flex-col items-center gap-4 p-16 text-[0.9rem] text-muted">
+          <div
+            class="size-10 animate-spin rounded-full border-[3px] border-border-theme border-t-accent-blue"
+          ></div>
           <span>Fetching swing trades…</span>
         </div>
       }
 
       <!-- Error State -->
       @if (error()) {
-        <div class="error-state">
-          <span class="error-icon">⚠️</span>
+        <div
+          class="flex items-center justify-center gap-3 rounded-xl border border-accent-red/30 bg-accent-red/10 p-8 text-[0.9rem] text-accent-red"
+        >
+          <span>⚠️</span>
           <span>{{ error() }}</span>
         </div>
       }
 
       <!-- Empty State -->
       @if (!loading() && !error() && filteredTrades().length === 0) {
-        <div class="empty-state">
-          <span class="empty-icon">🔍</span>
-          <p>No trades match your current filters.</p>
-          <p class="empty-hint">Try adjusting the signal type, stock selection, or lowering the min score.</p>
+        <div class="flex flex-col items-center gap-2 p-16 text-center text-muted">
+          <span class="text-[2.5rem]">🔍</span>
+          <p class="text-[0.9rem]">No trades match your current filters.</p>
+          <p class="text-[0.78rem] opacity-60">
+            Try adjusting the signal type, stock selection, or lowering the min score.
+          </p>
         </div>
       }
 
       <!-- Cards Grid -->
       @if (!loading() && filteredTrades().length > 0) {
-        <div class="cards-grid">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
           @for (trade of filteredTrades(); track trade.id) {
             <app-stock-card [trade]="trade"></app-stock-card>
           }
@@ -73,7 +82,6 @@ import { StockCardComponent } from './components/stock-card/stock-card.component
       }
     </div>
   `,
-  styleUrls: ['./dashboard.component.css'],
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   // Signals — updates from out-of-zone Firestore callbacks are picked up automatically

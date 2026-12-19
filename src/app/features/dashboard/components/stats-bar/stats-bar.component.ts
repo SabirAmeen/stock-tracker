@@ -7,45 +7,64 @@ import { StockSignal } from '../../../../core/models/stock-signal.model';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="stats-bar">
-      <div class="stat-card">
-        <span class="stat-icon">📊</span>
-        <div class="stat-info">
-          <span class="stat-value">{{ trades.length }}</span>
-          <span class="stat-label">Total Signals</span>
+    <div class="mb-8 flex flex-wrap gap-4">
+      <div
+        class="flex min-w-[140px] flex-1 items-center gap-3.5 rounded-[14px] border border-border-theme bg-card px-6 py-4 transition duration-200 hover:-translate-y-0.5 hover:border-accent-blue"
+      >
+        <span class="text-[1.6rem] leading-none">📊</span>
+        <div class="flex flex-col gap-[0.15rem]">
+          <span class="text-2xl leading-none font-bold text-fg">{{ trades.length }}</span>
+          <span class="text-[0.72rem] font-medium tracking-[0.05em] text-muted uppercase"
+            >Total Signals</span
+          >
         </div>
       </div>
-      <div class="stat-card buy">
-        <span class="stat-icon">🚀</span>
-        <div class="stat-info">
-          <span class="stat-value">{{ buySetupCount }}</span>
-          <span class="stat-label">BUY Setups</span>
+      <div
+        class="flex min-w-[140px] flex-1 items-center gap-3.5 rounded-[14px] border border-border-theme bg-card px-6 py-4 transition duration-200 hover:-translate-y-0.5 hover:border-accent-blue border-l-3 border-l-accent-green hover:border-l-accent-green"
+      >
+        <span class="text-[1.6rem] leading-none">🚀</span>
+        <div class="flex flex-col gap-[0.15rem]">
+          <span class="text-2xl leading-none font-bold text-fg">{{ buySetupCount }}</span>
+          <span class="text-[0.72rem] font-medium tracking-[0.05em] text-muted uppercase"
+            >BUY Setups</span
+          >
         </div>
       </div>
-      <div class="stat-card neutral">
-        <span class="stat-icon">⏳</span>
-        <div class="stat-info">
-          <span class="stat-value">{{ noSetupCount }}</span>
-          <span class="stat-label">No Setup</span>
+      <div
+        class="flex min-w-[140px] flex-1 items-center gap-3.5 rounded-[14px] border border-border-theme bg-card px-6 py-4 transition duration-200 hover:-translate-y-0.5 hover:border-accent-blue border-l-3 border-l-accent-amber hover:border-l-accent-amber"
+      >
+        <span class="text-[1.6rem] leading-none">⏳</span>
+        <div class="flex flex-col gap-[0.15rem]">
+          <span class="text-2xl leading-none font-bold text-fg">{{ noSetupCount }}</span>
+          <span class="text-[0.72rem] font-medium tracking-[0.05em] text-muted uppercase"
+            >No Setup</span
+          >
         </div>
       </div>
-      <div class="stat-card score">
-        <span class="stat-icon">⭐</span>
-        <div class="stat-info">
-          <span class="stat-value">{{ avgScore }}</span>
-          <span class="stat-label">Avg Score</span>
+      <div
+        class="flex min-w-[140px] flex-1 items-center gap-3.5 rounded-[14px] border border-border-theme bg-card px-6 py-4 transition duration-200 hover:-translate-y-0.5 hover:border-accent-blue border-l-3 border-l-accent-blue hover:border-l-accent-blue"
+      >
+        <span class="text-[1.6rem] leading-none">⭐</span>
+        <div class="flex flex-col gap-[0.15rem]">
+          <span class="text-2xl leading-none font-bold text-fg">{{ avgScore }}</span>
+          <span class="text-[0.72rem] font-medium tracking-[0.05em] text-muted uppercase"
+            >Avg Score</span
+          >
         </div>
       </div>
-      <div class="stat-card rsi">
-        <span class="stat-icon">📈</span>
-        <div class="stat-info">
-          <span class="stat-value">{{ avgRsi }}</span>
-          <span class="stat-label">Avg RSI</span>
+      <div
+        class="flex min-w-[140px] flex-1 items-center gap-3.5 rounded-[14px] border border-border-theme bg-card px-6 py-4 transition duration-200 hover:-translate-y-0.5 hover:border-accent-blue border-l-3 border-l-accent-purple hover:border-l-accent-purple"
+      >
+        <span class="text-[1.6rem] leading-none">📈</span>
+        <div class="flex flex-col gap-[0.15rem]">
+          <span class="text-2xl leading-none font-bold text-fg">{{ avgRsi }}</span>
+          <span class="text-[0.72rem] font-medium tracking-[0.05em] text-muted uppercase"
+            >Avg RSI</span
+          >
         </div>
       </div>
     </div>
   `,
-  styleUrls: ['./stats-bar.component.css'],
 })
 export class StatsBarComponent {
   @Input() trades: StockSignal[] = [];

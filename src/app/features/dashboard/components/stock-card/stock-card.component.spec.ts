@@ -71,11 +71,11 @@ describe('StockCardComponent', () => {
   it('should return correct signal label and class', () => {
     const comp = new StockCardComponent();
     comp.trade = createMockTrade({ signal: 'BUY' });
-    expect(comp.signalClass).toBe('badge-buy');
+    expect(comp.signalClass).toBe('border-accent-green/40 bg-accent-green/18 text-accent-green');
     expect(comp.signalLabel).toBe('BUY SETUP');
 
     comp.trade = createMockTrade({ signal: 'NO_SETUP' });
-    expect(comp.signalClass).toBe('badge-neutral');
+    expect(comp.signalClass).toBe('border-accent-amber/35 bg-accent-amber/15 text-accent-amber');
     expect(comp.signalLabel).toBe('NO SETUP');
   });
 
@@ -163,10 +163,10 @@ describe('StockCardComponent', () => {
 
     expect(getByText('JPL')).toBeTruthy();
     expect(container.textContent).not.toContain('NaN');
-    expect(container.querySelector('.checks-grid')).toBeNull();
-    expect(container.querySelector('.metrics-strip')).toBeNull();
+    expect(container.querySelector('[data-testid="checks-grid"]')).toBeNull();
+    expect(container.querySelector('[data-testid="metrics-strip"]')).toBeNull();
 
-    await fireEvent.click(container.querySelector('.stock-card')!);
+    await fireEvent.click(container.querySelector('[data-testid="stock-card"]')!);
     expect(getByText('No extended details available')).toBeTruthy();
   });
 });

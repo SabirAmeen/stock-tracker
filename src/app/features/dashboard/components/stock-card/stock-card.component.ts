@@ -7,145 +7,231 @@ import { StockSignal } from '../../../../core/models/stock-signal.model';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="stock-card" [class.expanded]="expanded()" (click)="toggleExpand()">
+    <div
+      data-testid="stock-card"
+      class="group relative cursor-pointer overflow-hidden rounded-2xl border bg-card p-5 transition duration-[220ms] before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-linear-to-r before:from-transparent before:via-accent-blue before:to-transparent before:opacity-0 before:transition-opacity before:duration-[220ms] hover:-translate-y-1 hover:border-accent-blue/40 hover:shadow-[0_8px_32px_rgba(0,0,0,0.4)] hover:before:opacity-100"
+      [ngClass]="expanded() ? 'border-accent-blue/50' : 'border-border-theme'"
+      (click)="toggleExpand()"
+    >
       <!-- Header -->
-      <div class="card-header">
-        <div class="symbol-block">
-          <span class="symbol">{{ trade.symbol }}</span>
-          <span class="signal-badge" [ngClass]="signalClass">{{ signalLabel }}</span>
+      <div class="mb-4 flex items-center justify-between">
+        <div class="flex flex-col gap-[0.4rem]">
+          <span class="text-xl font-extrabold tracking-[0.02em] text-fg">{{ trade.symbol }}</span>
+          <span
+            class="inline-block w-fit rounded-full border px-[0.7rem] py-[0.2rem] text-[0.68rem] font-bold tracking-[0.08em] uppercase"
+            [ngClass]="signalClass"
+            >{{ signalLabel }}</span
+          >
         </div>
-        <div class="score-ring">
-          <svg viewBox="0 0 36 36" class="ring-svg">
-            <circle class="ring-bg" cx="18" cy="18" r="15.9" />
+        <div class="relative size-[52px]">
+          <svg viewBox="0 0 36 36" class="size-full -rotate-90">
+            <circle class="fill-none stroke-border-theme stroke-3" cx="18" cy="18" r="15.9" />
             <circle
-              class="ring-fill"
-              cx="18" cy="18" r="15.9"
+              class="fill-none stroke-3 transition-[stroke-dasharray] duration-500 [stroke-linecap:round]"
+              cx="18"
+              cy="18"
+              r="15.9"
               [attr.stroke-dasharray]="ringDash"
               [style.stroke]="ringColor"
             />
           </svg>
-          <span class="score-text">{{ trade.setupScore ?? 0 }}</span>
+          <span
+            class="absolute inset-0 flex items-center justify-center text-[0.82rem] font-bold text-fg"
+            >{{ trade.setupScore ?? 0 }}</span
+          >
         </div>
       </div>
 
       <!-- Price Row -->
-      <div class="price-row">
-        <div class="price-item">
-          <span class="price-label">Entry</span>
-          <span class="price-value entry">{{ trade.entryPrice != null ? '₹' + (trade.entryPrice | number:'1.0-2') : '—' }}</span>
+      <div class="mb-4 grid grid-cols-4 gap-2 rounded-[10px] bg-white/3 p-3">
+        <div class="flex flex-col gap-[0.15rem]">
+          <span class="text-[0.65rem] font-semibold tracking-[0.04em] text-muted uppercase"
+            >Entry</span
+          >
+          <span class="text-[0.88rem] font-bold text-accent-blue">{{
+            trade.entryPrice != null ? '₹' + (trade.entryPrice | number: '1.0-2') : '—'
+          }}</span>
         </div>
-        <div class="price-item">
-          <span class="price-label">Stop Loss</span>
-          <span class="price-value stop">{{ trade.stopLoss != null ? '₹' + (trade.stopLoss | number:'1.0-2') : '—' }}</span>
+        <div class="flex flex-col gap-[0.15rem]">
+          <span class="text-[0.65rem] font-semibold tracking-[0.04em] text-muted uppercase"
+            >Stop Loss</span
+          >
+          <span class="text-[0.88rem] font-bold text-accent-red">{{
+            trade.stopLoss != null ? '₹' + (trade.stopLoss | number: '1.0-2') : '—'
+          }}</span>
           @if (stopLossPct !== null) {
-            <span class="price-pct stop">{{ stopLossPct }}%</span>
+            <span class="text-[0.7rem] font-semibold text-accent-red">{{ stopLossPct }}%</span>
           }
         </div>
-        <div class="price-item">
-          <span class="price-label">Target 1</span>
-          <span class="price-value target">{{ trade.target1 != null ? '₹' + (trade.target1 | number:'1.0-2') : '—' }}</span>
+        <div class="flex flex-col gap-[0.15rem]">
+          <span class="text-[0.65rem] font-semibold tracking-[0.04em] text-muted uppercase"
+            >Target 1</span
+          >
+          <span class="text-[0.88rem] font-bold text-accent-green">{{
+            trade.target1 != null ? '₹' + (trade.target1 | number: '1.0-2') : '—'
+          }}</span>
           @if (target1Pct !== null) {
-            <span class="price-pct target">+{{ target1Pct }}%</span>
+            <span class="text-[0.7rem] font-semibold text-accent-green">+{{ target1Pct }}%</span>
           }
         </div>
-        <div class="price-item">
-          <span class="price-label">Target 2</span>
-          <span class="price-value target">{{ trade.target2 != null ? '₹' + (trade.target2 | number:'1.0-2') : '—' }}</span>
+        <div class="flex flex-col gap-[0.15rem]">
+          <span class="text-[0.65rem] font-semibold tracking-[0.04em] text-muted uppercase"
+            >Target 2</span
+          >
+          <span class="text-[0.88rem] font-bold text-accent-green">{{
+            trade.target2 != null ? '₹' + (trade.target2 | number: '1.0-2') : '—'
+          }}</span>
           @if (target2Pct !== null) {
-            <span class="price-pct target">+{{ target2Pct }}%</span>
+            <span class="text-[0.7rem] font-semibold text-accent-green">+{{ target2Pct }}%</span>
           }
         </div>
       </div>
 
       <!-- Checks Grid -->
       @if (checkItems.length > 0) {
-        <div class="checks-grid">
-          <div class="check-item" *ngFor="let check of checkItems">
-            <span class="check-icon" [class.pass]="check.value" [class.fail]="!check.value">
+        <div data-testid="checks-grid" class="mb-3.5 grid grid-cols-4 gap-[0.4rem]">
+          <div class="flex items-center gap-[0.3rem]" *ngFor="let check of checkItems">
+            <span
+              class="flex size-4 shrink-0 items-center justify-center rounded-full text-[0.7rem] font-bold"
+              [ngClass]="
+                check.value
+                  ? 'bg-accent-green/20 text-accent-green'
+                  : 'bg-accent-red/15 text-accent-red'
+              "
+            >
               {{ check.value ? '✓' : '✗' }}
             </span>
-            <span class="check-label">{{ check.label }}</span>
+            <span class="text-[0.65rem] leading-tight text-muted">{{ check.label }}</span>
           </div>
         </div>
       }
 
       <!-- Metrics Strip -->
       @if (metricItems.length > 0) {
-        <div class="metrics-strip">
-          <div class="metric-pill" *ngFor="let m of metricItems">
-            <span class="metric-label">{{ m.label }}</span>
-            <span class="metric-value" [ngClass]="m.cls">{{ m.value }}</span>
+        <div data-testid="metrics-strip" class="flex flex-wrap gap-2">
+          <div
+            class="flex items-center gap-[0.3rem] rounded-md border border-border-theme bg-white/4 px-[0.6rem] py-1"
+            *ngFor="let m of metricItems"
+          >
+            <span class="text-[0.65rem] font-medium text-muted">{{ m.label }}</span>
+            <span class="text-xs font-bold" [ngClass]="m.cls">{{ m.value }}</span>
           </div>
         </div>
       }
 
       <!-- Expanded: Pattern Tags + full metrics -->
       @if (expanded()) {
-        <div class="expanded-section" (click)="$event.stopPropagation()">
+        <div
+          class="mt-4 animate-fade-in border-t border-border-theme pt-4"
+          (click)="$event.stopPropagation()"
+        >
           @if (trade.patterns) {
-            <div class="pattern-tags">
-              <span class="tag-label">Patterns</span>
+            <div class="mb-3.5 flex flex-wrap items-center gap-2">
+              <span class="text-[0.65rem] font-semibold tracking-[0.04em] text-muted uppercase"
+                >Patterns</span
+              >
               @if (trade.patterns.isHammer) {
-                <span class="pattern-tag">🔨 Hammer</span>
+                <span
+                  class="rounded-md border border-accent-purple/35 bg-accent-purple/15 px-[0.6rem] py-[0.2rem] text-[0.72rem] font-semibold text-accent-purple"
+                  >🔨 Hammer</span
+                >
               }
               @if (trade.patterns.isBullishEngulfing) {
-                <span class="pattern-tag">🕯️ Bullish Engulfing</span>
+                <span
+                  class="rounded-md border border-accent-purple/35 bg-accent-purple/15 px-[0.6rem] py-[0.2rem] text-[0.72rem] font-semibold text-accent-purple"
+                  >🕯️ Bullish Engulfing</span
+                >
               }
               @if (!trade.patterns.isHammer && !trade.patterns.isBullishEngulfing) {
-                <span class="pattern-none">No named patterns</span>
+                <span class="text-[0.72rem] text-muted italic">No named patterns</span>
               }
             </div>
           }
 
           @if (trade.metrics; as m) {
-            <div class="extended-metrics">
-              <div class="ext-metric">
-                <span class="ext-label">Supertrend</span>
-                <span class="ext-value">{{ m.supertrend != null ? '₹' + (m.supertrend | number:'1.0-2') : '—' }}</span>
+            <div class="grid grid-cols-4 gap-2">
+              <div class="flex flex-col gap-[0.1rem] rounded-lg bg-white/3 px-[0.6rem] py-2">
+                <span class="text-[0.62rem] font-semibold tracking-[0.04em] text-muted uppercase"
+                  >Supertrend</span
+                >
+                <span class="text-[0.82rem] font-bold text-fg">{{
+                  m.supertrend != null ? '₹' + (m.supertrend | number: '1.0-2') : '—'
+                }}</span>
               </div>
-              <div class="ext-metric">
-                <span class="ext-label">EMA 20</span>
-                <span class="ext-value">{{ m.ema20 != null ? '₹' + (m.ema20 | number:'1.0-2') : '—' }}</span>
+              <div class="flex flex-col gap-[0.1rem] rounded-lg bg-white/3 px-[0.6rem] py-2">
+                <span class="text-[0.62rem] font-semibold tracking-[0.04em] text-muted uppercase"
+                  >EMA 20</span
+                >
+                <span class="text-[0.82rem] font-bold text-fg">{{
+                  m.ema20 != null ? '₹' + (m.ema20 | number: '1.0-2') : '—'
+                }}</span>
               </div>
-              <div class="ext-metric">
-                <span class="ext-label">SMA 50</span>
-                <span class="ext-value">{{ m.sma50 != null ? '₹' + (m.sma50 | number:'1.0-2') : '—' }}</span>
+              <div class="flex flex-col gap-[0.1rem] rounded-lg bg-white/3 px-[0.6rem] py-2">
+                <span class="text-[0.62rem] font-semibold tracking-[0.04em] text-muted uppercase"
+                  >SMA 50</span
+                >
+                <span class="text-[0.82rem] font-bold text-fg">{{
+                  m.sma50 != null ? '₹' + (m.sma50 | number: '1.0-2') : '—'
+                }}</span>
               </div>
-              <div class="ext-metric">
-                <span class="ext-label">SMA 200</span>
-                <span class="ext-value">{{ m.sma200 != null ? '₹' + (m.sma200 | number:'1.0-2') : '—' }}</span>
+              <div class="flex flex-col gap-[0.1rem] rounded-lg bg-white/3 px-[0.6rem] py-2">
+                <span class="text-[0.62rem] font-semibold tracking-[0.04em] text-muted uppercase"
+                  >SMA 200</span
+                >
+                <span class="text-[0.82rem] font-bold text-fg">{{
+                  m.sma200 != null ? '₹' + (m.sma200 | number: '1.0-2') : '—'
+                }}</span>
               </div>
-              <div class="ext-metric">
-                <span class="ext-label">Vol Multiple</span>
-                <span class="ext-value" [class.surge]="trade.checks?.isVolumeSurge">
-                  {{ m.volumeMultiple != null ? (m.volumeMultiple | number:'1.2-2') + 'x' : '—' }}
-                </span>
+              <div class="flex flex-col gap-[0.1rem] rounded-lg bg-white/3 px-[0.6rem] py-2">
+                <span class="text-[0.62rem] font-semibold tracking-[0.04em] text-muted uppercase"
+                  >Vol Multiple</span
+                >
+                <span
+                  class="text-[0.82rem] font-bold text-fg"
+                  [class.text-accent-green]="trade.checks?.isVolumeSurge"
+                  >{{
+                    m.volumeMultiple != null ? (m.volumeMultiple | number: '1.2-2') + 'x' : '—'
+                  }}</span
+                >
               </div>
-              <div class="ext-metric">
-                <span class="ext-label">Pivot PP</span>
-                <span class="ext-value">{{ m.pivot_PP != null ? '₹' + (m.pivot_PP | number:'1.0-2') : '—' }}</span>
+              <div class="flex flex-col gap-[0.1rem] rounded-lg bg-white/3 px-[0.6rem] py-2">
+                <span class="text-[0.62rem] font-semibold tracking-[0.04em] text-muted uppercase"
+                  >Pivot PP</span
+                >
+                <span class="text-[0.82rem] font-bold text-fg">{{
+                  m.pivot_PP != null ? '₹' + (m.pivot_PP | number: '1.0-2') : '—'
+                }}</span>
               </div>
-              <div class="ext-metric">
-                <span class="ext-label">Pivot S1</span>
-                <span class="ext-value">{{ m.pivot_S1 != null ? '₹' + (m.pivot_S1 | number:'1.0-2') : '—' }}</span>
+              <div class="flex flex-col gap-[0.1rem] rounded-lg bg-white/3 px-[0.6rem] py-2">
+                <span class="text-[0.62rem] font-semibold tracking-[0.04em] text-muted uppercase"
+                  >Pivot S1</span
+                >
+                <span class="text-[0.82rem] font-bold text-fg">{{
+                  m.pivot_S1 != null ? '₹' + (m.pivot_S1 | number: '1.0-2') : '—'
+                }}</span>
               </div>
-              <div class="ext-metric">
-                <span class="ext-label">Pivot R1</span>
-                <span class="ext-value">{{ m.pivot_R1 != null ? '₹' + (m.pivot_R1 | number:'1.0-2') : '—' }}</span>
+              <div class="flex flex-col gap-[0.1rem] rounded-lg bg-white/3 px-[0.6rem] py-2">
+                <span class="text-[0.62rem] font-semibold tracking-[0.04em] text-muted uppercase"
+                  >Pivot R1</span
+                >
+                <span class="text-[0.82rem] font-bold text-fg">{{
+                  m.pivot_R1 != null ? '₹' + (m.pivot_R1 | number: '1.0-2') : '—'
+                }}</span>
               </div>
             </div>
           }
 
           @if (!trade.patterns && !trade.metrics) {
-            <span class="pattern-none">No extended details available</span>
+            <span class="text-[0.72rem] text-muted italic">No extended details available</span>
           }
         </div>
       }
 
-      <div class="expand-hint">{{ expanded() ? '▲ Less' : '▼ More' }}</div>
+      <div class="mt-3 text-center text-[0.65rem] tracking-[0.05em] text-muted">
+        {{ expanded() ? '▲ Less' : '▼ More' }}
+      </div>
     </div>
   `,
-  styleUrls: ['./stock-card.component.css'],
 })
 export class StockCardComponent {
   @Input() trade!: StockSignal;
@@ -157,7 +243,9 @@ export class StockCardComponent {
   }
 
   get signalClass(): string {
-    return this.trade.signal === 'BUY' ? 'badge-buy' : 'badge-neutral';
+    return this.trade.signal === 'BUY'
+      ? 'border-accent-green/40 bg-accent-green/18 text-accent-green'
+      : 'border-accent-amber/35 bg-accent-amber/15 text-accent-amber';
   }
 
   get signalLabel(): string {
@@ -221,19 +309,19 @@ export class StockCardComponent {
     if (!m) return [];
     return [
       { label: 'RSI', value: m.rsi != null ? m.rsi.toFixed(1) : '—', cls: this.rsiClass(m.rsi) },
-      { label: 'Price', value: m.price != null ? `₹${m.price.toFixed(0)}` : '—', cls: '' },
+      { label: 'Price', value: m.price != null ? `₹${m.price.toFixed(0)}` : '—', cls: 'text-fg' },
       {
         label: 'Vol ×',
         value: m.volumeMultiple != null ? m.volumeMultiple.toFixed(2) : '—',
-        cls: m.volumeMultiple != null && m.volumeMultiple >= 1.5 ? 'metric-surge' : '',
+        cls: m.volumeMultiple != null && m.volumeMultiple >= 1.5 ? 'text-accent-green' : 'text-fg',
       },
     ];
   }
 
   private rsiClass(rsi?: number | null): string {
-    if (rsi == null) return '';
-    if (rsi > 70) return 'metric-overbought';
-    if (rsi < 40) return 'metric-oversold';
-    return 'metric-normal';
+    if (rsi == null) return 'text-fg';
+    if (rsi > 70) return 'text-accent-red';
+    if (rsi < 40) return 'text-accent-amber';
+    return 'text-accent-blue';
   }
 }

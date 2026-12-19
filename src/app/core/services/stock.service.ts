@@ -30,7 +30,7 @@ export class StockService {
           }));
           subscriber.next(trades);
         },
-        (error) => subscriber.error(error)
+        (error) => subscriber.error(error),
       );
 
       // Cleanup: unsubscribe from Firestore listener when Observable is torn down
