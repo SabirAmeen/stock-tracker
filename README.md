@@ -57,3 +57,14 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Running end-to-end tests
+
+E2E tests use [Playwright](https://playwright.dev) and run against the dev server with fixture data
+(the `e2e` Angular build configuration swaps `StockService` for a fixture-backed version), so no Firebase credentials are needed.
+
+```bash
+npx playwright install chromium   # first time only
+npm run e2e                       # headless run
+npx playwright test --ui          # interactive mode
+```
